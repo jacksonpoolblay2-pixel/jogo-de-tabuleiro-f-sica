@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FÍSICA QUEST — A Jornada Pelo Universo</title>
+  <!-- Fontes Pixel Art Clássicas 16-bit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. VARIÁVEIS E IDENTIDADE VISUAL 16-BIT ESPACIAL
+       ========================================================================= */
+    :root {
+      --bg-space-deep: #060918;
+      --bg-space-mid: #0d1533;
+      --bg-panel: #111b42;
+      --bg-panel-dark: #090e26;
+      --border-light: #5c7cfa;
+      --border-highlight: #91a7ff;
+      --border-dark: #1c2859;
+
+      /* Cores Temáticas das Casas & Jogadores */
+      --tile-blue: #1c7ed6;
+      --tile-blue-hi: #4dabf7;
+      --tile-yellow: #f59f00;
+      --tile-yellow-hi: #ffd43b;
+      --tile-green: #2b8a3e;
+      --tile-green-hi: #51cf66;
+      --tile-red: #c92a2a;
+      --tile-red-hi: #ff6b6b;
+      --tile-purple: #7048e8;
+      --tile-purple-hi: #b197fc;
+      --tile-start: #0ca678;
+      --tile-end: #f08c00;
+
+      --text-main: #f8f9fa;
+      --text-muted: #adb5bd;
+      --gold: #ffd43b;
+      --pixel-font: 'Press Start 2P', monospace;
+      --retro-body: 'VT323', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-space-deep);
+      color: var(--text-main);
+      font-family: var(--retro-body);
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       2. FUNDO ESPACIAL ANIMADO (CANVAS + SCANLINES CRT OPCIONAL)
+       ========================================================================= */
+    #space-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0.45;
+      transition: opacity 0.3s ease;
+    }
+
+    .crt-overlay.disabled {
+      opacity: 0;
+    }
+
+    /* =========================================================================
+       3. COMPONENTES RETRO PIXEL ART (BORDAS, BOTÕES, JANELAS)
+       ========================================================================= */
+    .pixel-box {
+      background: var(--bg-panel);
+      border: 4px solid var(--border-light);
+      box-shadow:
+        inset -4px -4px 0px var(--border-dark),
+        inset 4px 4px 0px var(--border-highlight),
+        0 8px 0px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+
+    .pixel-box-dark {
+      background: var(--bg-panel-dark);
+      border: 3px solid #364fc7;
+      box-shadow: inset 3px 3px 0px #040714;
+    }
+
+    .pixel-btn {
+      font-family: var(--pixel-font);
+      font-size: clamp(0.68rem, 1.3vw, 0.9rem);
+      color: #ffffff;
+      background: #2b449c;
+      border: 4px solid #748ffc;
+      box-shadow:
+        inset -4px -4px 0px #182866,
+        inset 4px 4px 0px #91a7ff,
+        0 5px 0px #070b1e;
+      padding: 14px 20px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-shadow: 2px 2px 0px #090e26;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.16);
+      transform: translateY(-2px);
+      box-shadow:
+        inset -4px -4px 0px #182866,
+        inset 4px 4px 0px #bac8ff,
+        0 7px 0px #070b1e;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset -2px -2px 0px #182866,
+        inset 2px 2px 0px #91a7ff,
+        0 2px 0px #070b1e;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .pixel-btn.btn-gold {
+      background: #d97706;
+      border-color: #ffd43b;
+      box-shadow:
+        inset -4px -4px 0px #92400e,
+        inset 4px 4px 0px #ffe066,
+        0 5px 0px #070b1e;
+    }
+
+    .pixel-btn.btn-green {
+      background: #2b8a3e;
+      border-color: #69db7c;
+      box-shadow:
+        inset -4px -4px 0px #1b5e20,
+        inset 4px 4px 0px #8ce99a,
+        0 5px 0px #070b1e;
+    }
+
+    .pixel-btn.btn-red {
+      background: #c92a2a;
+      border-color: #ff8787;
+      box-shadow:
+        inset -4px -4px 0px #7f1d1d,
+        inset 4px 4px 0px #ffa8a8,
+        0 5px 0px #070b1e;
+    }
+
+    .pixel-btn.btn-sm {
+      font-size: 0.65rem;
+      padding: 9px 12px;
+      border-width: 3px;
+    }
+
+    /* =========================================================================
+       4. GERENCIAMENTO DE TELAS (SCREENS)
+       ========================================================================= */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenFadeIn 0.28s ease-out;
+    }
+
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* =========================================================================
+       5. TELA 1: MENU PRINCIPAL
+       ========================================================================= */
+    .menu-container {
+      max-width: 720px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .logo-wrapper {
+      position: relative;
+      padding: 20px 26px;
+      background: linear-gradient(180deg, rgba(17, 27, 66, 0.92) 0%, rgba(9, 14, 38, 0.96) 100%);
+      border: 4px solid #ffd43b;
+      box-shadow:
+        inset -4px -4px 0px #b45309,
+        inset 4px 4px 0px #fff3bf,
+        0 10px 0px rgba(0, 0, 0, 0.75);
+      width: 100%;
+    }
+
+    .logo-title {
+      font-family: var(--pixel-font);
+      font-size: clamp(1.45rem, 4.2vw, 2.6rem);
+      color: #ffd43b;
+      text-shadow:
+        4px 4px 0px #c92a2a,
+        -2px -2px 0px #1c7ed6;
+      letter-spacing: 2px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .logo-subtitle {
+      font-family: var(--pixel-font);
+      font-size: clamp(0.62rem, 1.5vw, 0.92rem);
+      color: #74c0fc;
+      text-shadow: 2px 2px 0px #090e26;
+      letter-spacing: 2px;
+    }
+
+    .menu-art-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 4px 0;
+    }
+
+    .floating-sprite {
+      animation: floatSprite 2.6s ease-in-out infinite;
+    }
+
+    .floating-sprite.delay-1 { animation-delay: 0.7s; }
+    .floating-sprite.delay-2 { animation-delay: 1.4s; }
+
+    @keyframes floatSprite {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .menu-footer-badge {
+      font-family: var(--pixel-font);
+      font-size: 0.58rem;
+      color: #91a7ff;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       6. TELA 2: CONFIGURAÇÃO DA PARTIDA
+       ========================================================================= */
+    .setup-card {
+      max-width: 780px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      font-family: var(--pixel-font);
+      font-size: clamp(0.9rem, 2vw, 1.3rem);
+      color: var(--gold);
+      text-shadow: 3px 3px 0px #090e26;
+      text-align: center;
+    }
+
+    .player-count-selector {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .count-btn.selected {
+      background: #f59f00;
+      border-color: #fff3bf;
+      box-shadow:
+        inset -4px -4px 0px #b45309,
+        inset 4px 4px 0px #ffe066,
+        0 5px 0px #070b1e;
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .player-config-slot {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-slot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--pixel-font);
+      font-size: 0.72rem;
+      color: #91a7ff;
+    }
+
+    .pixel-input {
+      width: 100%;
+      background: #060918;
+      border: 3px solid #4c6ef5;
+      color: #ffffff;
+      font-family: var(--retro-body);
+      font-size: 1.45rem;
+      padding: 6px 10px;
+      outline: none;
+    }
+
+    .pixel-input:focus {
+      border-color: #ffd43b;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #1c2859;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px #ffd43b;
+      transform: scale(1.12);
+    }
+
+    .setup-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       7. TELA 3: TABULEIRO E INTERFACE DA PARTIDA
+       ========================================================================= */
+    #screen-game {
+      padding: 10px;
+      justify-content: stretch;
+      align-items: stretch;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    /* Área Esquerda: Tabuleiro Espacial */
+    .board-viewport {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .board-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 3px solid #2b449c;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .board-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 1.05rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(6, 9, 24, 0.75);
+      padding: 2px 7px;
+      border: 2px solid #2b449c;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 1px solid #fff;
+    }
+
+    .board-canvas-area {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 300px;
+    }
+
+    #board-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* Peões dos Astronautas sobre o Tabuleiro */
+    .pawn-token {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .pawn-active-ring {
+      animation: pulseRing 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.22); }
+    }
+
+    /* Painel Lateral Direito (HUD) */
+    .hud-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .hud-controls-top {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .hud-controls-top .pixel-btn {
+      flex: 1;
+    }
+
+    .current-turn-card {
+      padding: 12px;
+      text-align: center;
+      border: 3px solid var(--gold);
+      background: linear-gradient(180deg, #17255a 0%, #0b1230 100%);
+    }
+
+    .turn-label {
+      font-family: var(--pixel-font);
+      font-size: 0.6rem;
+      color: #91a7ff;
+      margin-bottom: 6px;
+    }
+
+    .turn-player-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--pixel-font);
+      font-size: 0.85rem;
+      color: #ffd43b;
+      text-shadow: 2px 2px 0px #000;
+    }
+
+    /* Área do Dado Virtual */
+    .dice-section {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dice-stage {
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060918;
+      border: 4px solid #748ffc;
+      box-shadow: inset 3px 3px 0px #000;
+      position: relative;
+    }
+
+    .dice-stage.rolling {
+      animation: diceShake 0.14s infinite linear;
+      border-color: #ffd43b;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(-7deg) scale(1.06); }
+      50% { transform: rotate(7deg) scale(1.1); }
+      100% { transform: rotate(-5deg) scale(1.06); }
+    }
+
+    /* Placar dos Jogadores */
+    .scoreboard-section {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hud-sub-header {
+      font-family: var(--pixel-font);
+      font-size: 0.62rem;
+      color: #74c0fc;
+      border-bottom: 2px solid #2b449c;
+      padding-bottom: 5px;
+      margin-bottom: 2px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      background: rgba(6, 9, 24, 0.7);
+      border: 2px solid #233575;
+      font-size: 1.2rem;
+    }
+
+    .score-row.active-turn {
+      border-color: #ffd43b;
+      background: rgba(245, 159, 0, 0.16);
+    }
+
+    .score-player-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .score-player-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 130px;
+      font-weight: bold;
+    }
+
+    .score-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--pixel-font);
+      font-size: 0.6rem;
+    }
+
+    .badge-pos {
+      color: #69db7c;
+    }
+
+    .badge-pts {
+      color: #ffd43b;
+    }
+
+    /* Histórico de Jogadas */
+    .log-section {
+      flex: 1;
+      min-height: 110px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 1.12rem;
+      line-height: 1.2;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      padding: 4px 6px;
+      border-left: 3px solid #5c7cfa;
+      background: rgba(6, 9, 24, 0.55);
+      color: #e9ecef;
+    }
+
+    .log-entry.good { border-left-color: #51cf66; }
+    .log-entry.bad { border-left-color: #ff6b6b; }
+    .log-entry.special { border-left-color: #ffd43b; }
+
+    /* =========================================================================
+       8. JANELA MODAL CENTRAL (PERGUNTAS, EXPERIMENTOS E CARTAS DE EVENTO)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 16, 0.72);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: screenFadeIn 0.2s ease-out;
+    }
+
+    .game-card-modal {
+      max-width: 620px;
+      width: 100%;
+      padding: 22px;
+      background: #0d1533;
+      border: 4px solid #748ffc;
+      box-shadow:
+        inset -4px -4px 0px #060918,
+        inset 4px 4px 0px #bac8ff,
+        0 14px 30px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    .card-header-banner {
+      padding: 10px 14px;
+      font-family: var(--pixel-font);
+      font-size: clamp(0.72rem, 1.5vw, 0.95rem);
+      text-align: center;
+      color: #fff;
+      text-shadow: 2px 2px 0px #000;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .banner-blue { background: var(--tile-blue); }
+    .banner-yellow { background: var(--tile-yellow); color: #111; text-shadow: none; }
+    .banner-green { background: var(--tile-green); }
+    .banner-red { background: var(--tile-red); }
+    .banner-purple { background: var(--tile-purple); }
+
+    .card-topic-tag {
+      font-family: var(--pixel-font);
+      font-size: 0.6rem;
+      color: #ffd43b;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .card-question-text {
+      font-size: clamp(1.3rem, 2.3vw, 1.6rem);
+      line-height: 1.35;
+      color: #f8f9fa;
+      background: #060918;
+      border: 3px solid #2b449c;
+      padding: 14px;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      font-family: var(--retro-body);
+      font-size: 1.4rem;
+      text-transform: none;
+      letter-spacing: 0;
+      padding: 10px 14px;
+      line-height: 1.25;
+    }
+
+    .option-letter {
+      font-family: var(--pixel-font);
+      font-size: 0.72rem;
+      background: #090e26;
+      color: #ffd43b;
+      padding: 6px 8px;
+      border: 2px solid #748ffc;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct-ans {
+      background: #2b8a3e !important;
+      border-color: #8ce99a !important;
+    }
+
+    .option-btn.wrong-ans {
+      background: #c92a2a !important;
+      border-color: #ffa8a8 !important;
+    }
+
+    .card-feedback-box {
+      padding: 12px;
+      border: 3px solid #ffd43b;
+      background: #111b42;
+      font-size: 1.32rem;
+      line-height: 1.3;
+      display: none;
+    }
+
+    .card-feedback-box.visible {
+      display: block;
+    }
+
+    /* =========================================================================
+       9. MODAIS DE INFORMAÇÃO (COMO JOGAR, SOBRE, CONFIGURAÇÕES)
+       ========================================================================= */
+    .info-modal-content {
+      max-height: 62vh;
+      overflow-y: auto;
+      font-size: 1.32rem;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #060918;
+      padding: 10px;
+      border: 2px solid #2b449c;
+    }
+
+    .tile-badge-box {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: 2px solid #fff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: #060918;
+      border: 3px solid #2b449c;
+      font-size: 1.4rem;
+    }
+
+    /* =========================================================================
+       10. TELA 4: VITÓRIA ESPACIAL
+       ========================================================================= */
+    .victory-card {
+      max-width: 680px;
+      width: 100%;
+      padding: 28px 22px;
+      text-align: center;
+      border: 4px solid #ffd43b;
+      box-shadow:
+        inset -4px -4px 0px #b45309,
+        inset 4px 4px 0px #fff3bf,
+        0 0 40px rgba(255, 212, 59, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .victory-title {
+      font-family: var(--pixel-font);
+      font-size: clamp(1.1rem, 3vw, 1.85rem);
+      color: #ffd43b;
+      text-shadow: 3px 3px 0px #c92a2a;
+      line-height: 1.35;
+      animation: victoryPulse 1.2s infinite alternate;
+    }
+
+    @keyframes victoryPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .winner-banner {
+      padding: 14px 20px;
+      background: #060918;
+      border: 3px solid #51cf66;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .winner-name {
+      font-family: var(--pixel-font);
+      font-size: clamp(0.95rem, 2.2vw, 1.4rem);
+      color: #69db7c;
+    }
+
+    .final-ranking {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       11. RESPONSIVIDADE (TABLET E CELULAR)
+       ========================================================================= */
+    @media (max-width: 960px) {
+      #screen-game {
+        overflow-y: auto;
+        padding: 8px;
+      }
+
+      .game-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(380px, 56vh) auto;
+        height: auto;
+      }
+
+      .hud-sidebar {
+        height: auto;
+        overflow-y: visible;
+      }
+
+      .dice-section {
+        flex-direction: row;
+        justify-content: space-around;
+      }
+
+      .log-section {
+        max-height: 160px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .board-legend {
+        font-size: 0.9rem;
+        gap: 6px;
+      }
+      .pixel-btn {
+        padding: 11px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo Espacial Estrelado Animado em Pixel Art -->
+  <canvas id="space-bg-canvas"></canvas>
+  <!-- Efeito Scanline Retrô 16-bit -->
+  <div id="crt-overlay" class="crt-overlay"></div>
+
+  <!-- =======================================================================
+       TELA 1: MENU PRINCIPAL
+       ======================================================================= -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-container">
+      <div class="logo-wrapper">
+        <div class="menu-art-strip">
+          <!-- Pixel Art Foguete SVG -->
+          <svg class="floating-sprite" width="44" height="44" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="7" y="1" width="2" height="2" fill="#ff6b6b"/>
+            <rect x="6" y="3" width="4" height="2" fill="#ff6b6b"/>
+            <rect x="5" y="5" width="6" height="6" fill="#f8f9fa"/>
+            <rect x="7" y="6" width="2" height="2" fill="#339af0"/>
+            <rect x="3" y="9" width="2" height="3" fill="#ff6b6b"/>
+            <rect x="11" y="9" width="2" height="3" fill="#ff6b6b"/>
+            <rect x="6" y="11" width="4" height="1" fill="#adb5bd"/>
+            <rect x="6" y="12" width="4" height="2" fill="#ffd43b"/>
+            <rect x="7" y="14" width="2" height="2" fill="#ff922b"/>
+          </svg>
+
+          <!-- Pixel Art Planeta Anelado SVG -->
+          <svg class="floating-sprite delay-1" width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="5" y="3" width="6" height="10" fill="#7048e8"/>
+            <rect x="4" y="4" width="8" height="8" fill="#845ef7"/>
+            <rect x="3" y="6" width="10" height="4" fill="#9775fa"/>
+            <rect x="1" y="7" width="14" height="2" fill="#ffd43b"/>
+            <rect x="2" y="6" width="2" height="1" fill="#ffe066"/>
+            <rect x="12" y="9" width="2" height="1" fill="#ffe066"/>
+          </svg>
+
+          <!-- Pixel Art Astronauta SVG -->
+          <svg class="floating-sprite delay-2" width="44" height="44" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="5" y="2" width="6" height="5" fill="#ffffff"/>
+            <rect x="6" y="3" width="4" height="3" fill="#228be6"/>
+            <rect x="7" y="3" width="2" height="1" fill="#a5d8ff"/>
+            <rect x="4" y="7" width="8" height="5" fill="#f1f3f5"/>
+            <rect x="6" y="8" width="4" height="2" fill="#ff6b6b"/>
+            <rect x="3" y="8" width="1" height="3" fill="#dee2e6"/>
+            <rect x="12" y="8" width="1" height="3" fill="#dee2e6"/>
+            <rect x="5" y="12" width="2" height="3" fill="#dee2e6"/>
+            <rect x="9" y="12" width="2" height="3" fill="#dee2e6"/>
+          </svg>
+        </div>
+
+        <h1 class="logo-title">FÍSICA QUEST</h1>
+        <p class="logo-subtitle">A JORNADA PELO UNIVERSO</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-menu-play" class="pixel-btn btn-gold">
+          <svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges"><polygon points="1,1 7,4 1,7" fill="#fff"/></svg>
+          JOGAR
+        </button>
+        <button id="btn-menu-howto" class="pixel-btn">
+          COMO JOGAR
+        </button>
+        <button id="btn-menu-about" class="pixel-btn">
+          SOBRE O JOGO
+        </button>
+        <button id="btn-menu-settings" class="pixel-btn">
+          CONFIGURAÇÕES
+        </button>
+      </div>
+
+      <div class="menu-footer-badge">EDIÇÃO 16-BIT ESPACIAL • 2 A 4 EXPLORADORES</div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TELA 2: CONFIGURAÇÃO DA PARTIDA
+       ======================================================================= -->
+  <section id="screen-setup" class="screen">
+    <div class="pixel-box setup-card">
+      <h2 class="section-title">CONFIGURAÇÃO DA MISSÃO</h2>
+
+      <div>
+        <p style="text-align:center; font-size:1.35rem; margin-bottom:10px; color:#a5d8ff;">
+          SELECIONE A QUANTIDADE DE ASTRONAUTAS:
+        </p>
+        <div class="player-count-selector">
+          <button class="pixel-btn count-btn selected" data-count="2">2 JOGADORES</button>
+          <button class="pixel-btn count-btn" data-count="3">3 JOGADORES</button>
+          <button class="pixel-btn count-btn" data-count="4">4 JOGADORES</button>
+        </div>
+      </div>
+
+      <div id="players-config-container" class="players-grid">
+        <!-- Slots gerados dinamicamente via JavaScript -->
+      </div>
+
+      <div class="setup-actions">
+        <button id="btn-setup-back" class="pixel-btn btn-red">VOLTAR</button>
+        <button id="btn-start-match" class="pixel-btn btn-green">INICIAR LANÇAMENTO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TELA 3: TABULEIRO E PARTIDA EM ANDAMENTO
+       ======================================================================= -->
+  <section id="screen-game" class="screen">
+    <div class="game-layout">
+      <!-- Coluna Principal: Tabuleiro Espacial Serpenteado -->
+      <div class="pixel-box board-viewport">
+        <div class="board-top-bar">
+          <div style="font-family:var(--pixel-font); font-size:0.72rem; color:#ffd43b;">
+            FÍSICA QUEST
+          </div>
+          <div class="board-legend">
+            <span class="legend-item"><i class="legend-dot" style="background:var(--tile-blue)"></i>Física</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--tile-yellow)"></i>Experimento</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--tile-green)"></i>Impulso</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--tile-red)"></i>Falha Física</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--tile-purple)"></i>Especial</span>
+          </div>
+        </div>
+
+        <div class="board-canvas-area">
+          <!-- SVG Responsivo contendo o trajeto espacial de 30 casas e os peões -->
+          <svg id="board-svg" viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <!-- Painel Lateral Direito: Controles, Dado, Placar e Histórico -->
+      <aside class="pixel-box hud-sidebar">
+        <div class="hud-controls-top">
+          <button id="btn-ingame-menu" class="pixel-btn btn-sm">MENU</button>
+          <button id="btn-ingame-restart" class="pixel-btn btn-sm btn-red">REINICIAR</button>
+        </div>
+
+        <!-- Identificação do Jogador Atual -->
+        <div class="current-turn-card">
+          <div class="turn-label">TURNO DO EXPLORADOR</div>
+          <div id="current-turn-display" class="turn-player-display">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Dado Virtual Animado -->
+        <div class="pixel-box-dark dice-section">
+          <div id="dice-stage" class="dice-stage" aria-label="Dado Virtual">
+            <!-- Face SVG do dado desenhada via JS -->
+          </div>
+          <button id="btn-roll-dice" class="pixel-btn btn-gold" style="width:100%;">
+            JOGAR DADO
+          </button>
+        </div>
+
+        <!-- Pontuação e Posição dos Jogadores -->
+        <div class="pixel-box-dark scoreboard-section">
+          <div class="hud-sub-header">TRIPULAÇÃO &amp; PONTOS</div>
+          <div id="scoreboard-list"></div>
+        </div>
+
+        <!-- Histórico das Últimas Jogadas -->
+        <div class="pixel-box-dark log-section">
+          <div class="hud-sub-header">DIÁRIO DE BORDO</div>
+          <div id="game-log-list" class="log-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       TELA 4: VITÓRIA
+       ======================================================================= -->
+  <section id="screen-victory" class="screen">
+    <div class="pixel-box victory-card">
+      <!-- Troféu Espacial Pixel Art SVG -->
+      <svg width="72" height="72" viewBox="0 0 16 16" shape-rendering="crispEdges" class="floating-sprite">
+        <rect x="4" y="2" width="8" height="2" fill="#ffd43b"/>
+        <rect x="2" y="3" width="2" height="4" fill="#fcc419"/>
+        <rect x="12" y="3" width="2" height="4" fill="#fcc419"/>
+        <rect x="4" y="4" width="8" height="5" fill="#ffd43b"/>
+        <rect x="5" y="9" width="6" height="2" fill="#f59f00"/>
+        <rect x="7" y="11" width="2" height="2" fill="#fcc419"/>
+        <rect x="4" y="13" width="8" height="2" fill="#e67700"/>
+        <rect x="7" y="5" width="2" height="2" fill="#fff9db"/>
+      </svg>
+
+      <h2 class="victory-title">PARABÉNS, EXPLORADOR!</h2>
+
+      <div class="winner-banner">
+        <div id="winner-avatar"></div>
+        <div id="winner-name-display" class="winner-name">ASTRONAUTA</div>
+        <div id="winner-score-display" style="font-family:var(--pixel-font); font-size:0.8rem; color:#ffd43b;">
+          PONTUAÇÃO FINAL: 0 PTS
+        </div>
+      </div>
+
+      <div style="width:100%; text-align:left;">
+        <div class="hud-sub-header" style="margin-bottom:8px;">CLASSIFICAÇÃO DA EXPEDIÇÃO</div>
+        <div id="final-ranking-list" class="final-ranking"></div>
+      </div>
+
+      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center; width:100%;">
+        <button id="btn-victory-replay" class="pixel-btn btn-green">JOGAR NOVAMENTE</button>
+        <button id="btn-victory-menu" class="pixel-btn">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MODAL CENTRAL: CARTAS DE PERGUNTAS, EXPERIMENTOS E EVENTOS
+       ======================================================================= -->
+  <div id="card-modal-backdrop" class="modal-backdrop">
+    <div class="game-card-modal" id="game-card-modal">
+      <div id="card-banner" class="card-header-banner banner-blue">
+        DESAFIO DE FÍSICA
+      </div>
+      <div id="card-topic" class="card-topic-tag">MECÂNICA CLÁSSICA</div>
+      <div id="card-body-text" class="card-question-text"></div>
+      <div id="card-options-container" class="options-grid"></div>
+      <div id="card-feedback" class="card-feedback-box"></div>
+      <button id="btn-card-continue" class="pixel-btn btn-gold" style="display:none; width:100%;">
+        CONTINUAR MISSÃO
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL AUXILIAR: COMO JOGAR / SOBRE / CONFIGURAÇÕES / CONFIRMAÇÃO
+       ======================================================================= -->
+  <div id="info-modal-backdrop" class="modal-backdrop">
+    <div class="game-card-modal" style="max-width:640px;">
+      <div id="info-modal-title" class="card-header-banner banner-blue">INFORMAÇÕES</div>
+      <div id="info-modal-body" class="info-modal-content"></div>
+      <div id="info-modal-footer" style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="btn-close-info-modal" class="pixel-btn btn-gold">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       MÓDULO 1: SINTETIZADOR DE ÁUDIO RETRÔ 16-BIT (WEB AUDIO API - ZERO EXTERNOS)
+       ========================================================================= */
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      click() {
+        this.playTone(520, 0.06, 'square', 0.06);
+      }
+
+      diceTick() {
+        const freq = 260 + Math.floor(Math.random() * 240);
+        this.playTone(freq, 0.04, 'triangle', 0.07);
+      }
+
+      step() {
+        this.playTone(440, 0.06, 'square', 0.05);
+      }
+
+      boost() {
+        this.playTone(330, 0.09, 'square', 0.08, 0);
+        this.playTone(440, 0.09, 'square', 0.08, 0.08);
+        this.playTone(660, 0.16, 'square', 0.09, 0.16);
+      }
+
+      hazard() {
+        this.playTone(310, 0.12, 'sawtooth', 0.08, 0);
+        this.playTone(220, 0.14, 'sawtooth', 0.08, 0.11);
+        this.playTone(150, 0.22, 'sawtooth', 0.09, 0.23);
+      }
+
+      correct() {
+        this.playTone(523.25, 0.09, 'square', 0.08, 0);
+        this.playTone(659.25, 0.09, 'square', 0.08, 0.09);
+        this.playTone(783.99, 0.18, 'square', 0.09, 0.18);
+      }
+
+      wrong() {
+        this.playTone(200, 0.15, 'sawtooth', 0.09, 0);
+        this.playTone(145, 0.26, 'sawtooth', 0.09, 0.14);
+      }
+
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+        notes.forEach((n, i) => {
+          this.playTone(n, i === notes.length - 1 ? 0.35 : 0.11, 'square', 0.09, times[i]);
+        });
+      }
+    }
+
+    const sfx = new RetroAudio();
+
+    /* =========================================================================
+       MÓDULO 2: FUNDO ESPACIAL ANIMADO (ESTRELAS, NEBULOSAS E PLANETAS PIXEL ART)
+       ========================================================================= */
+    class SpaceBackground {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.stars = [];
+        this.shootingStars = [];
+        this.planets = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        this.initEntities();
+      }
+
+      initEntities() {
+        const count = Math.floor((this.canvas.width * this.canvas.height) / 9000);
+        const colors = ['#ffffff', '#ffe066', '#74c0fc', '#b197fc', '#ffa8a8'];
+        this.stars = Array.from({ length: count }, () => ({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height,
+          size: Math.random() > 0.8 ? 3 : 2,
+          speed: 0.08 + Math.random() * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        this.planets = [
+          { x: this.canvas.width * 0.14, y: this.canvas.height * 0.22, r: 26, color1: '#7048e8', color2: '#9775fa', ring: true },
+          { x: this.canvas.width * 0.86, y: this.canvas.height * 0.76, r: 20, color1: '#e67700', color2: '#ffd43b', ring: false },
+          { x: this.canvas.width * 0.82, y: this.canvas.height * 0.18, r: 12, color1: '#1c7ed6', color2: '#74c0fc', ring: false }
+        ];
+      }
+
+      drawPixelPlanet(p) {
+        const ctx = this.ctx;
+        const px = Math.floor(p.x);
+        const py = Math.floor(p.y);
+        const step = 4;
+
+        for (let dy = -p.r; dy <= p.r; dy += step) {
+          for (let dx = -p.r; dx <= p.r; dx += step) {
+            if (dx * dx + dy * dy <= p.r * p.r) {
+              ctx.fillStyle = (dx + dy < 0) ? p.color2 : p.color1;
+              ctx.fillRect(px + dx, py + dy, step, step);
+            }
+          }
+        }
+
+        if (p.ring) {
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(px - p.r - 12, py - 2, (p.r + 12) * 2, 4);
+        }
+      }
+
+      render(time) {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+
+        // Fundo azul-marinho espacial profundo
+        ctx.fillStyle = '#060918';
+        ctx.fillRect(0, 0, w, h);
+
+        // Nebulosas pixeladas sutis
+        ctx.fillStyle = 'rgba(28, 126, 214, 0.08)';
+        ctx.fillRect(w * 0.1, h * 0.15, 220, 140);
+        ctx.fillStyle = 'rgba(112, 72, 232, 0.09)';
+        ctx.fillRect(w * 0.62, h * 0.52, 260, 180);
+
+        // Planetas decorativos
+        this.planets.forEach(p => this.drawPixelPlanet(p));
+
+        // Estrelas cintilantes
+        this.stars.forEach(s => {
+          s.y += s.speed;
+          if (s.y > h) {
+            s.y = 0;
+            s.x = Math.random() * w;
+          }
+          const alpha = 0.45 + 0.55 * Math.sin(time * 0.003 + s.phase);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
+          ctx.fillRect(Math.floor(s.x), Math.floor(s.y), s.size, s.size);
+        });
+        ctx.globalAlpha = 1;
+
+        // Estrela cadente ocasional
+        if (Math.random() < 0.006 && this.shootingStars.length < 2) {
+          this.shootingStars.push({
+            x: Math.random() * w * 0.8,
+            y: Math.random() * h * 0.4,
+            vx: 6 + Math.random() * 4,
+            vy: 3 + Math.random() * 2,
+            life: 28
+          });
+        }
+
+        this.shootingStars.forEach((ss, idx) => {
+          ctx.fillStyle = '#fff3bf';
+          ctx.fillRect(Math.floor(ss.x), Math.floor(ss.y), 6, 3);
+          ctx.fillStyle = '#74c0fc';
+          ctx.fillRect(Math.floor(ss.x - ss.vx), Math.floor(ss.y - ss.vy), 4, 2);
+          ss.x += ss.vx;
+          ss.y += ss.vy;
+          ss.life--;
+          if (ss.life <= 0) this.shootingStars.splice(idx, 1);
+        });
+
+        requestAnimationFrame(t => this.render(t));
+      }
+    }
+
+    /* =========================================================================
+       MÓDULO 3: BANCO DE PERGUNTAS DE FÍSICA E CARTAS ALEATÓRIAS
+       ========================================================================= */
+    const PHYSICS_QUESTIONS = [
+      {
+        topic: "MRU — MOVIMENTO RETILÍNEO UNIFORME",
+        q: "Uma sonda espacial viaja em linha reta com velocidade constante de 20 m/s durante 15 segundos. Qual distância ela percorre?",
+        options: ["150 metros", "300 metros", "35 metros", "450 metros"],
+        answer: 1,
+        explanation: "No MRU, d = v × t. Logo: d = 20 m/s × 15 s = 300 metros."
+      },
+      {
+        topic: "VELOCIDADE MÉDIA",
+        q: "Um foguete percorre 2.400 km entre duas estações orbitais em 3 horas. Qual foi sua velocidade escalar média?",
+        options: ["600 km/h", "720 km/h", "800 km/h", "900 km/h"],
+        answer: 2,
+        explanation: "Vm = Δs / Δt = 2.400 km / 3 h = 800 km/h."
+      },
+      {
+        topic: "ACELERAÇÃO & MRUV",
+        q: "Partindo do repouso, um módulo lunar atinge 30 m/s em 6 segundos com aceleração constante. Qual é sua aceleração?",
+        options: ["5 m/s²", "6 m/s²", "180 m/s²", "3,5 m/s²"],
+        answer: 0,
+        explanation: "a = Δv / Δt = (30 - 0) / 6 = 5 m/s²."
+      },
+      {
+        topic: "1ª LEI DE NEWTON (INÉRCIA)",
+        q: "No espaço profundo, longe de qualquer campo gravitacional, uma nave desliga seus propulsores. O que acontece com ela?",
+        options: [
+          "Para imediatamente por falta de combustível",
+          "Continua em movimento retilíneo uniforme",
+          "Entra em órbita circular sozinha",
+          "Desacelera gradualmente até parar"
+        ],
+        answer: 1,
+        explanation: "Pela Lei da Inércia, na ausência de força resultante, um corpo em movimento mantém velocidade constante."
+      },
+      {
+        topic: "2ª LEI DE NEWTON (DINÂMICA)",
+        q: "Um propulsor aplica uma força resultante de 500 N sobre um satélite de massa 100 kg. Qual aceleração o satélite adquire?",
+        options: ["0,2 m/s²", "5 m/s²", "50 m/s²", "50.000 m/s²"],
+        answer: 1,
+        explanation: "Pela 2ª Lei de Newton (F = m × a): a = F / m = 500 / 100 = 5 m/s²."
+      },
+      {
+        topic: "3ª LEI DE NEWTON (AÇÃO E REAÇÃO)",
+        q: "Como um foguete consegue acelerar no vácuo do espaço se não há ar para empurrar?",
+        options: [
+          "Empurrando a luz das estrelas",
+          "Pela atração magnética dos planetas",
+          "Expelindo gases para trás e recebendo reação para frente",
+          "Pela pressão atmosférica residual"
+        ],
+        answer: 2,
+        explanation: "Ação e Reação: o foguete ejeta gases para trás (ação) e os gases empurram o foguete para frente (reação)."
+      },
+      {
+        topic: "GRAVIDADE E PESO",
+        q: "A gravidade na Lua é cerca de 1/6 da gravidade na Terra. Se um astronauta viaja da Terra para a Lua, o que muda?",
+        options: [
+          "Sua massa diminui e seu peso permanece igual",
+          "Sua massa permanece igual e seu peso diminui",
+          "Tanto massa quanto peso aumentam",
+          "Nem massa nem peso sofrem alteração"
+        ],
+        answer: 1,
+        explanation: "Massa é a quantidade de matéria (invariável). Já o Peso (P = m × g) depende da gravidade local."
+      },
+      {
+        topic: "ENERGIA CINÉTICA",
+        q: "Um meteoro de 2 kg desloca-se a 10 m/s. Qual é a sua energia cinética?",
+        options: ["20 J", "50 J", "100 J", "200 J"],
+        answer: 2,
+        explanation: "Ec = (m × v²) / 2 = (2 × 10²) / 2 = (2 × 100) / 2 = 100 Joules."
+      },
+      {
+        topic: "ENERGIA POTENCIAL GRAVITACIONAL",
+        q: "Um equipamento de 10 kg é erguido a 5 metros de altura em um planeta onde g = 10 m/s². Qual energia potencial ele armazena?",
+        options: ["50 J", "150 J", "500 J", "25 J"],
+        answer: 2,
+        explanation: "Epg = m × g × h = 10 × 10 × 5 = 500 Joules."
+      },
+      {
+        topic: "TRANSFORMAÇÕES DE ENERGIA",
+        q: "Nos painéis solares da Estação Espacial Internacional, qual transformação principal de energia ocorre?",
+        options: [
+          "Energia térmica em energia nuclear",
+          "Energia luminosa (radiante) em energia elétrica",
+          "Energia sonora em energia cinética",
+          "Energia elástica em energia química"
+        ],
+        answer: 1,
+        explanation: "Células fotovoltaicas convertem diretamente a energia luminosa do Sol em energia elétrica."
+      },
+      {
+        topic: "FORÇA E MOVIMENTO",
+        q: "Duas forças opostas de 40 N e 15 N atuam na mesma direção sobre uma cápsula. Qual é o módulo da força resultante?",
+        options: ["55 N", "25 N", "40 N", "15 N"],
+        answer: 1,
+        explanation: "Forças na mesma direção e sentidos opostos se subtraem: Fr = 40 N - 15 N = 25 N."
+      },
+      {
+        topic: "MRUV — EQUAÇÃO DA VELOCIDADE",
+        q: "Uma nave parte com velocidade inicial de 10 m/s e acelera a 4 m/s² durante 5 segundos. Qual sua velocidade final?",
+        options: ["20 m/s", "25 m/s", "30 m/s", "50 m/s"],
+        answer: 2,
+        explanation: "v = v0 + a × t = 10 + (4 × 5) = 10 + 20 = 30 m/s."
+      },
+      {
+        topic: "CONSERVAÇÃO DE ENERGIA MECÂNICA",
+        q: "Durante a queda livre de um objeto sem resistência do ar, o que acontece com sua energia mecânica total?",
+        options: [
+          "Diminui até chegar a zero",
+          "Aumenta proporcionalmente à altura",
+          "Permanece constante (potencial vira cinética)",
+          "Transforma-se totalmente em calor"
+        ],
+        answer: 2,
+        explanation: "Em sistemas conservativos, a energia potencial gravitacional converte-se em cinética mantendo o total constante."
+      },
+      {
+        topic: "GRAVITAÇÃO UNIVERSAL",
+        q: "Se a distância entre dois planetas dobrar, o que acontece com a força de atração gravitacional entre eles?",
+        options: [
+          "Cai para a metade",
+          "Cai para um quarto (1/4)",
+          "Dobra de intensidade",
+          "Permanece inalterada"
+        ],
+        answer: 1,
+        explanation: "Pela Lei da Gravitação Universal, a força é inversamente proporcional ao quadrado da distância (1 / 2² = 1/4)."
+      }
+    ];
+
+    const EXPERIMENT_CARDS = [
+      {
+        topic: "LABORATÓRIO ORBITAL — PÊNDULO SIMPLES",
+        q: "Você realiza o experimento do pêndulo simples em uma base marciana (gravidade menor que na Terra). O período de oscilação do pêndulo:",
+        options: [
+          "Aumenta (oscila mais devagar)",
+          "Diminui (oscila mais rápido)",
+          "Não depende da gravidade",
+          "Torna-se nulo"
+        ],
+        answer: 0,
+        explanation: "T = 2π√(L/g). Com gravidade menor no denominador, o período T aumenta!"
+      },
+      {
+        topic: "LABORATÓRIO ORBITAL — QUEDA NO VÁCUO",
+        q: "Em uma câmara de vácuo lunar, soltamos simultaneamente um martelo e uma pena da mesma altura. Qual toca o solo primeiro?",
+        options: [
+          "O martelo, por ter maior massa",
+          "A pena, por sofrer menos atrito",
+          "Ambos chegam juntos ao mesmo tempo",
+          "Nenhum deles cai no vácuo"
+        ],
+        answer: 2,
+        explanation: "Sem resistência do ar, todos os corpos caem com a mesma aceleração gravitacional local."
+      },
+      {
+        topic: "LABORATÓRIO ORBITAL — COLISÃO ELÁSTICA",
+        q: "Em um trilho de ar sem atrito, uma esfera A bate frontalmente em uma esfera B idêntica em repouso. Em colisão perfeitamente elástica:",
+        options: [
+          "A para e B sai com a velocidade inicial de A",
+          "Ambas param imediatamente",
+          "A atravessa B sem transferir energia",
+          "As duas voltam para trás juntas"
+        ],
+        answer: 0,
+        explanation: "Na colisão elástica unidimensional entre massas iguais, há troca total de quantidade de movimento e energia cinética."
+      },
+      {
+        topic: "LABORATÓRIO ORBITAL — EMPUXO E DENSIDADE",
+        q: "Um cubo metálico oco tem densidade média menor que a da água líquida do tanque experimental. Ao ser colocado na água, ele:",
+        options: [
+          "Afunda até o fundo do tanque",
+          "Flutua parcialmente submerso",
+          "Evapora instantaneamente",
+          "Fica suspenso fora da água"
+        ],
+        answer: 1,
+        explanation: "Corpos menos densos que o fluido flutuam pois o empuxo equilibra o peso antes da submersão total."
+      },
+      {
+        topic: "LABORATÓRIO ORBITAL — ATRITO CINÉTICO",
+        q: "Ao empurrar um bloco sobre uma superfície rugosa com velocidade constante, a força de atrito cinético é:",
+        options: [
+          "Maior que a força aplicada",
+          "Igual em módulo à força aplicada",
+          "Igual a zero",
+          "Sempre vertical para cima"
+        ],
+        answer: 1,
+        explanation: "Se a velocidade é constante (MRU), a força resultante é zero; logo, o atrito equilibra exatamente a força aplicada."
+      }
+    ];
+
+    const SPECIAL_QUESTIONS = [
+      {
+        topic: "DESAFIO QUÂNTICO & RELATIVÍSTICO",
+        q: "DESAFIO ESPECIAL (+250 PTS e +2 CASAS): Um carro de 1.000 kg dobra sua velocidade de 10 m/s para 20 m/s. Por quanto sua energia cinética é multiplicada?",
+        options: ["Por 2", "Por 3", "Por 4", "Por 8"],
+        answer: 2,
+        explanation: "Como Ec é proporcional ao quadrado da velocidade (v²), dobrar v multiplica a energia cinética por 2² = 4!"
+      },
+      {
+        topic: "DESAFIO DE ASTRODINÂMICA",
+        q: "DESAFIO ESPECIAL (+250 PTS e +2 CASAS): Qual grandeza física permanece conservada em qualquer colisão isolada de forças externas, seja ela elástica ou inelástica?",
+        options: [
+          "Apenas a energia cinética",
+          "A quantidade de movimento (momento linear)",
+          "A temperatura dos corpos",
+          "A aceleração centrípeta"
+        ],
+        answer: 1,
+        explanation: "Em todo sistema mecanicamente isolado, a Quantidade de Movimento Total (Q = m × v) sempre se conserva!"
+      },
+      {
+        topic: "DESAFIO DE MECÂNICA CELESTE",
+        q: "DESAFIO ESPECIAL (+250 PTS e +2 CASAS): Um projétil é lançado horizontalmente a 20 m/s de um penhasco de 20 m de altura (g = 10 m/s²). Qual o alcance horizontal?",
+        options: ["20 metros", "40 metros", "60 metros", "80 metros"],
+        answer: 1,
+        explanation: "Tempo de queda: h = ½gt² → 20 = 5t² → t = 2 s. Alcance: x = vx × t = 20 × 2 = 40 metros!"
+      }
+    ];
+
+    const BOOST_EVENTS = [
+      {
+        title: "PROPULSÃO DE PLASMA!",
+        desc: "Você ativou os propulsores auxiliares com eficiência máxima! Avance +2 casas e ganhe +100 pontos.",
+        steps: 2,
+        points: 100
+      },
+      {
+        title: "ESTILINGUE GRAVITACIONAL!",
+        desc: "Você aproveitou a gravidade de Júpiter para ganhar velocidade orbital! Avance +3 casas e ganhe +150 pontos.",
+        steps: 3,
+        points: 150
+      },
+      {
+        title: "VENTO SOLAR FAVORÁVEL!",
+        desc: "As velas solares da sua nave captaram partículas de alta energia! Avance +2 casas e ganhe +100 pontos.",
+        steps: 2,
+        points: 100
+      }
+    ];
+
+    const HAZARD_EVENTS = [
+      {
+        title: "TEMPESTADE MAGNÉTICA!",
+        desc: "Interferência eletromagnética nos sensores de navegação! Recue 2 casas para recalibrar.",
+        type: "move",
+        steps: -2,
+        points: -40
+      },
+      {
+        title: "CAMPO DE ASTEROIDES!",
+        desc: "Manobra evasiva de emergência consumiu energia extra! Recue 3 casas.",
+        type: "move",
+        steps: -3,
+        points: -50
+      },
+      {
+        title: "SUPERAQUECIMENTO DO REATOR!",
+        desc: "Sistema em resfriamento térmico. Você perderá a próxima rodada de lançamento!",
+        type: "skip",
+        steps: 0,
+        points: -30
+      }
+    ];
+
+    /* =========================================================================
+       MÓDULO 4: CONFIGURAÇÃO DO TABULEIRO DE 30 CASAS (CAMINHO SERPENTEADO)
+       ========================================================================= */
+    const TOTAL_TILES = 30; // Índices 0 a 29 (Casa 1 até Casa 30)
+
+    // Sequência equilibrada e estratégica das 30 casas
+    const TILE_TYPES = [
+      'start',   // 1: Base de Lançamento
+      'blue',    // 2: Desafio de Física
+      'yellow',  // 3: Experimento
+      'green',   // 4: Impulso
+      'blue',    // 5: Desafio de Física
+      'red',     // 6: Falha Física
+      'blue',    // 7: Desafio de Física
+      'purple',  // 8: Desafio Especial
+      'yellow',  // 9: Experimento
+      'blue',    // 10: Desafio de Física
+      'green',   // 11: Impulso
+      'red',     // 12: Falha Física
+      'blue',    // 13: Desafio de Física
+      'yellow',  // 14: Experimento
+      'purple',  // 15: Desafio Especial
+      'blue',    // 16: Desafio de Física
+      'red',     // 17: Falha Física
+      'green',   // 18: Impulso
+      'yellow',  // 19: Experimento
+      'blue',    // 20: Desafio de Física
+      'purple',  // 21: Desafio Especial
+      'red',     // 22: Falha Física
+      'blue',    // 23: Desafio de Física
+      'yellow',  // 24: Experimento
+      'green',   // 25: Impulso
+      'blue',    // 26: Desafio de Física
+      'red',     // 27: Falha Física
+      'purple',  // 28: Desafio Especial
+      'blue',    // 29: Desafio de Física
+      'end'      // 30: Estação Final
+    ];
+
+    const TILE_META = {
+      start:  { label: 'BASE',   fill: '#0ca678', stroke: '#63e6be', title: 'BASE DE LANÇAMENTO' },
+      blue:   { label: 'FÍSICA', fill: '#1c7ed6', stroke: '#74c0fc', title: 'DESAFIO DE FÍSICA' },
+      yellow: { label: 'EXP.',   fill: '#f59f00', stroke: '#ffe066', title: 'EXPERIMENTO FÍSICO' },
+      green:  { label: 'IMPULSO',fill: '#2b8a3e', stroke: '#8ce99a', title: 'IMPULSO ORBITAL' },
+      red:    { label: 'FALHA',  fill: '#c92a2a', stroke: '#ffa8a8', title: 'FALHA FÍSICA' },
+      purple: { label: 'ESPECIAL',fill:'#7048e8', stroke: '#d0bfff', title: 'DESAFIO ESPECIAL' },
+      end:    { label: 'ESTAÇÃO',fill: '#e67700', stroke: '#ffd43b', title: 'ESTAÇÃO FINAL' }
+    };
+
+    const PAWN_COLORS = [
+      { id: 'cyan',   name: 'Azul Orbital',  main: '#339af0', visor: '#a5d8ff', dark: '#1864ab' },
+      { id: 'red',    name: 'Vermelho Marte',main: '#ff6b6b', visor: '#ffe3e3', dark: '#c92a2a' },
+      { id: 'green',  name: 'Verde Plasma',  main: '#51cf66', visor: '#d3f9d8', dark: '#2b8a3e' },
+      { id: 'gold',   name: 'Amarelo Solar', main: '#fcc419', visor: '#fff9db', dark: '#e67700' },
+      { id: 'purple', name: 'Roxo Nebulosa', main: '#9775fa', visor: '#f3f0ff', dark: '#5f3dc4' }
+    ];
+
+    /* =========================================================================
+       MÓDULO 5: ESTADO GLOBAL DO JOGO E CONTROLADOR PRINCIPAL
+       ========================================================================= */
+    const state = {
+      playerCount: 2,
+      setupConfigs: [
+        { name: 'ASTRO 1', colorIdx: 0 },
+        { name: 'ASTRO 2', colorIdx: 1 },
+        { name: 'ASTRO 3', colorIdx: 2 },
+        { name: 'ASTRO 4', colorIdx: 3 }
+      ],
+      players: [],
+      currentPlayerIdx: 0,
+      isBusy: false,
+      boardCoords: [],
+      usedQuestions: { blue: [], yellow: [], purple: [] },
+      crtEnabled: true
+    };
+
+    // Referências de DOM
+    const screens = {
+      menu: document.getElementById('screen-menu'),
+      setup: document.getElementById('screen-setup'),
+      game: document.getElementById('screen-game'),
+      victory: document.getElementById('screen-victory')
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    /* =========================================================================
+       MÓDULO 6: RENDERIZAÇÃO DE SPRITES PIXEL ART SVG (PEÕES E DADO)
+       ========================================================================= */
+    function createAstronautSVG(colorObj, size = 34) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <!-- Mochila Propulsora -->
+          <rect x="3" y="6" width="10" height="6" fill="${colorObj.dark}"/>
+          <!-- Capacete -->
+          <rect x="5" y="1" width="6" height="6" fill="${colorObj.main}"/>
+          <rect x="4" y="2" width="8" height="4" fill="${colorObj.main}"/>
+          <!-- Visor -->
+          <rect x="6" y="3" width="5" height="3" fill="#0b1230"/>
+          <rect x="7" y="3" width="3" height="1" fill="${colorObj.visor}"/>
+          <!-- Traje Espacial -->
+          <rect x="4" y="7" width="8" height="5" fill="${colorObj.main}"/>
+          <rect x="6" y="8" width="4" height="2" fill="#ffd43b"/>
+          <!-- Braços e Pernas -->
+          <rect x="2" y="8" width="2" height="3" fill="${colorObj.dark}"/>
+          <rect x="12" y="8" width="2" height="3" fill="${colorObj.dark}"/>
+          <rect x="5" y="12" width="2" height="3" fill="${colorObj.dark}"/>
+          <rect x="9" y="12" width="2" height="3" fill="${colorObj.dark}"/>
+        </svg>
+      `;
+    }
+
+    function renderDiceFace(value) {
+      const pipsMap = {
+        1: [[1, 1]],
+        2: [[0, 0], [2, 2]],
+        3: [[0, 0], [1, 1], [2, 2]],
+        4: [[0, 0], [2, 0], [0, 2], [2, 2]],
+        5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
+        6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]]
+      };
+      const coords = pipsMap[value] || pipsMap[1];
+      const rects = coords.map(([gx, gy]) => {
+        const x = 3 + gx * 4;
+        const y = 3 + gy * 4;
+        return `<rect x="${x}" y="${y}" width="2" height="2" fill="${value === 6 ? '#ffd43b' : '#ffffff'}"/>`;
+      }).join('');
+
+      document.getElementById('dice-stage').innerHTML = `
+        <svg width="58" height="58" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="1" y="1" width="14" height="14" fill="#1c2859" stroke="#91a7ff" stroke-width="1"/>
+          ${rects}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       MÓDULO 7: TELA DE CONFIGURAÇÃO DE JOGADORES
+       ========================================================================= */
+    function renderSetupPlayers() {
+      const container = document.getElementById('players-config-container');
+      container.innerHTML = '';
+
+      for (let i = 0; i < state.playerCount; i++) {
+        const cfg = state.setupConfigs[i];
+        const colorObj = PAWN_COLORS[cfg.colorIdx];
+
+        const slot = document.createElement('div');
+        slot.className = 'pixel-box-dark player-config-slot';
+
+        const swatchesHTML = PAWN_COLORS.map((c, cIdx) => {
+          const isSelected = cfg.colorIdx === cIdx;
+          return `
+            <button type="button"
+              class="color-swatch ${isSelected ? 'active' : ''}"
+              style="background:${c.main};"
+              data-player="${i}"
+              data-color="${cIdx}"
+              title="${c.name}">
+            </button>
+          `;
+        }).join('');
+
+        slot.innerHTML = `
+          <div class="player-slot-header">
+            <span>ASTRONAUTA 0${i + 1}</span>
+            <span id="preview-avatar-${i}">${createAstronautSVG(colorObj, 30)}</span>
+          </div>
+          <input type="text"
+            class="pixel-input"
+            maxlength="12"
+            value="${cfg.name}"
+            placeholder="NOME DO JOGADOR"
+            data-player-name="${i}" />
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:1.1rem; color:#adb5bd;">TRAJE:</span>
+            <div class="color-swatches">${swatchesHTML}</div>
+          </div>
+        `;
+        container.appendChild(slot);
+      }
+
+      // Listeners de nome
+      container.querySelectorAll('input[data-player-name]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const idx = Number(e.target.dataset.playerName);
+          state.setupConfigs[idx].name = e.target.value.toUpperCase();
+        });
+      });
+
+      // Listeners de cor
+      container.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', e => {
+          sfx.click();
+          const pIdx = Number(e.target.dataset.player);
+          const cIdx = Number(e.target.dataset.color);
+
+          // Evita duas cores idênticas trocando caso outro jogador já use
+          const otherIdx = state.setupConfigs.findIndex((c, idx) => idx !== pIdx && idx < state.playerCount && c.colorIdx === cIdx);
+          if (otherIdx !== -1) {
+            state.setupConfigs[otherIdx].colorIdx = state.setupConfigs[pIdx].colorIdx;
+          }
+          state.setupConfigs[pIdx].colorIdx = cIdx;
+          renderSetupPlayers();
+        });
+      });
+    }
+
+    /* =========================================================================
+       MÓDULO 8: CONSTRUÇÃO DO TABULEIRO ESPACIAL SERPENTEADO (SVG)
+       ========================================================================= */
+    function generateSerpentineCoords() {
+      // 5 linhas x 6 colunas = 30 casas organizadas em serpente contínua
+      const rows = 5;
+      const cols = 6;
+      const startX = 110;
+      const endX = 890;
+      const startY = 85;
+      const endY = 575;
+
+      const stepX = (endX - startX) / (cols - 1);
+      const stepY = (endY - startY) / (rows - 1);
+      const coords = [];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          // Linhas pares vão da esquerda para a direita; linhas ímpares da direita para a esquerda
+          const actualCol = (r % 2 === 0) ? c : (cols - 1 - c);
+          coords.push({
+            x: Math.round(startX + actualCol * stepX),
+            y: Math.round(startY + r * stepY)
+          });
+        }
+      }
+      return coords;
+    }
+
+    function buildBoardSVG() {
+      const svg = document.getElementById('board-svg');
+      state.boardCoords = generateSerpentineCoords();
+
+      let pathD = '';
+      state.boardCoords.forEach((pt, idx) => {
+        pathD += (idx === 0 ? `M ${pt.x} ${pt.y}` : ` L ${pt.x} ${pt.y}`);
+      });
+
+      // Camada de fundo espacial do tabuleiro + trilho energético
+      let html = `
+        <defs>
+          <filter id="pixelShadow" x="-10%" y="-10%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="5" stdDeviation="0" flood-color="#040714" flood-opacity="0.9"/>
+          </filter>
+        </defs>
+
+        <!-- Decorações espaciais internas do tabuleiro -->
+        <g opacity="0.35">
+          <circle cx="500" cy="330" r="240" fill="none" stroke="#364fc7" stroke-width="2" stroke-dasharray="8 8"/>
+          <circle cx="500" cy="330" r="145" fill="none" stroke="#5f3dc4" stroke-width="2" stroke-dasharray="4 6"/>
+        </g>
+
+        <!-- Linha de Órbita Conectando as 30 Casas -->
+        <path d="${pathD}" fill="none" stroke="#182866" stroke-width="18" stroke-linecap="square" stroke-linejoin="round"/>
+        <path d="${pathD}" fill="none" stroke="#5c7cfa" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="square" stroke-linejoin="round"/>
+      `;
+
+      // Desenho de cada uma das 30 casas
+      state.boardCoords.forEach((pt, idx) => {
+        const type = TILE_TYPES[idx];
+        const meta = TILE_META[type];
+        const w = (type === 'start' || type === 'end') ? 92 : 76;
+        const h = (type === 'start' || type === 'end') ? 66 : 58;
+        const rx = pt.x - w / 2;
+        const ry = pt.y - h / 2;
+
+        // Seta direcional discreta entre casas
+        let arrowSVG = '';
+        if (idx < TOTAL_TILES - 1) {
+          const next = state.boardCoords[idx + 1];
+          const mx = (pt.x + next.x) / 2;
+          const my = (pt.y + next.y) / 2;
+          const angle = Math.atan2(next.y - pt.y, next.x - pt.x) * (180 / Math.PI);
+          arrowSVG = `
+            <g transform="translate(${mx}, ${my}) rotate(${angle})">
+              <polygon points="-5,-5 6,0 -5,5" fill="#ffd43b" stroke="#060918" stroke-width="1.5"/>
+            </g>
+          `;
+        }
+
+        html += `
+          ${arrowSVG}
+          <g class="board-tile" filter="url(#pixelShadow)">
+            <rect x="${rx}" y="${ry}" width="${w}" height="${h}" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="4"/>
+            <rect x="${rx + 4}" y="${ry + 4}" width="${w - 8}" height="6" fill="rgba(255,255,255,0.25)"/>
+            <text x="${pt.x}" y="${pt.y - 4}" text-anchor="middle" fill="#ffffff"
+                  font-family="'Press Start 2P', monospace" font-size="11" stroke="#060918" stroke-width="3" paint-order="stroke">
+              ${idx + 1}
+            </text>
+            <text x="${pt.x}" y="${pt.y + 15}" text-anchor="middle" fill="#fff9db"
+                  font-family="'Press Start 2P', monospace" font-size="7.2">
+              ${meta.label}
+            </text>
+          </g>
+        `;
+      });
+
+      // Grupo dedicado para os peões dos jogadores (renderizados por cima das casas)
+      html += `<g id="pawns-layer"></g>`;
+      svg.innerHTML = html;
+      renderPawns();
+    }
+
+    function renderPawns() {
+      const layer = document.getElementById('pawns-layer');
+      if (!layer) return;
+
+      // Deslocamentos para que múltiplos peões na mesma casa fiquem todos visíveis lado a lado
+      const offsets = [
+        { dx: -18, dy: -16 },
+        { dx:  18, dy: -16 },
+        { dx: -18, dy:  14 },
+        { dx:  18, dy:  14 }
+      ];
+
+      let pawnsHTML = '';
+      state.players.forEach((player, idx) => {
+        const coord = state.boardCoords[player.pos] || state.boardCoords[0];
+        const off = offsets[idx % offsets.length];
+        const x = coord.x + off.dx;
+        const y = coord.y + off.dy;
+        const isCurrent = idx === state.currentPlayerIdx;
+        const cObj = player.color;
+
+        pawnsHTML += `
+          <g class="pawn-token" transform="translate(${x}, ${y})">
+            ${isCurrent ? `<circle cx="0" cy="2" r="20" fill="none" stroke="#ffd43b" stroke-width="3" stroke-dasharray="4 3" class="pawn-active-ring"/>` : ''}
+            <ellipse cx="0" cy="14" rx="11" ry="4" fill="rgba(0,0,0,0.6)"/>
+            <g transform="translate(-16, -18)">
+              <!-- Astronauta Pixel Art SVG -->
+              <rect x="6" y="12" width="20" height="12" fill="${cObj.dark}"/>
+              <rect x="10" y="2" width="12" height="12" fill="${cObj.main}" stroke="#060918" stroke-width="2"/>
+              <rect x="12" y="5" width="9" height="6" fill="#0b1230"/>
+              <rect x="14" y="6" width="5" height="2" fill="${cObj.visor}"/>
+              <rect x="8" y="14" width="16" height="10" fill="${cObj.main}" stroke="#060918" stroke-width="2"/>
+              <rect x="12" y="16" width="8" height="4" fill="#ffd43b"/>
+              <rect x="10" y="24" width="4" height="6" fill="${cObj.dark}" stroke="#060918" stroke-width="1.5"/>
+              <rect x="18" y="24" width="4" height="6" fill="${cObj.dark}" stroke="#060918" stroke-width="1.5"/>
+            </g>
+          </g>
+        `;
+      });
+
+      layer.innerHTML = pawnsHTML;
+    }
+
+    /* =========================================================================
+       MÓDULO 9: ATUALIZAÇÃO DO PAINEL LATERAL (HUD, PLACAR E DIÁRIO)
+       ========================================================================= */
+    function addLog(message, type = '') {
+      const list = document.getElementById('game-log-list');
+      const item = document.createElement('div');
+      item.className = `log-entry ${type}`;
+      item.textContent = message;
+      list.prepend(item);
+
+      // Mantém as últimas 25 entradas
+      while (list.children.length > 25) {
+        list.removeChild(list.lastChild);
+      }
+    }
+
+    function updateHUD() {
+      const current = state.players[state.currentPlayerIdx];
+      const turnDisplay = document.getElementById('current-turn-display');
+      turnDisplay.innerHTML = `
+        ${createAstronautSVG(current.color, 32)}
+        <span>${current.name}</span>
+      `;
+
+      const rollBtn = document.getElementById('btn-roll-dice');
+      rollBtn.disabled = state.isBusy;
+
+      const boardList = document.getElementById('scoreboard-list');
+      boardList.innerHTML = state.players.map((p, idx) => {
+        const isTurn = idx === state.currentPlayerIdx;
+        return `
+          <div class="score-row ${isTurn ? 'active-turn' : ''}">
+            <div class="score-player-info">
+              ${createAstronautSVG(p.color, 24)}
+              <span class="score-player-name" style="color:${p.color.visor}">
+                ${p.name} ${p.skipNextTurn ? '(PARADO)' : ''}
+              </span>
+            </div>
+            <div class="score-stats">
+              <span class="badge-pos">C.${p.pos + 1}/30</span>
+              <span class="badge-pts">${p.score}PT</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       MÓDULO 10: MOTOR DE TURNOS, DADO VIRTUAL, MOVIMENTAÇÃO E CARTAS
+       ========================================================================= */
+    function startNewMatch() {
+      state.players = [];
+      for (let i = 0; i < state.playerCount; i++) {
+        const cfg = state.setupConfigs[i];
+        const cleanName = (cfg.name || '').trim() || `ASTRO ${i + 1}`;
+        state.players.push({
+          id: i,
+          name: cleanName,
+          color: PAWN_COLORS[cfg.colorIdx],
+          pos: 0,
+          score: 0,
+          skipNextTurn: false
+        });
+      }
+
+      state.currentPlayerIdx = 0;
+      state.isBusy = false;
+      state.usedQuestions = { blue: [], yellow: [], purple: [] };
+
+      document.getElementById('game-log-list').innerHTML = '';
+      renderDiceFace(1);
+      buildBoardSVG();
+      updateHUD();
+
+      addLog('Missão iniciada na Base de Lançamento!', 'special');
+      addLog(`Vez de ${state.players[0].name} lançar o dado.`, '');
+      showScreen('game');
+    }
+
+    function rollDiceTurn() {
+      if (state.isBusy) return;
+      const player = state.players[state.currentPlayerIdx];
+
+      // Verifica se o jogador perdeu a rodada por Falha Física
+      if (player.skipNextTurn) {
+        player.skipNextTurn = false;
+        sfx.hazard();
+        addLog(`${player.name} ficou em manutenção nesta rodada e passou a vez.`, 'bad');
+        advanceToNextPlayer();
+        return;
+      }
+
+      state.isBusy = true;
+      updateHUD();
+
+      const diceStage = document.getElementById('dice-stage');
+      diceStage.classList.add('rolling');
+
+      let ticks = 0;
+      const maxTicks = 12;
+      const finalRoll = Math.floor(Math.random() * 6) + 1;
+
+      const rollInterval = setInterval(() => {
+        ticks++;
+        const tempVal = ticks < maxTicks ? (Math.floor(Math.random() * 6) + 1) : finalRoll;
+        renderDiceFace(tempVal);
+        sfx.diceTick();
+
+        if (ticks >= maxTicks) {
+          clearInterval(rollInterval);
+          diceStage.classList.remove('rolling');
+          addLog(`${player.name} rolou ${finalRoll} no dado.`);
+          movePlayerSteps(player, finalRoll, () => {
+            evaluateTileEffect(player);
+          });
+        }
+      }, 75);
+    }
+
+    function movePlayerSteps(player, steps, onComplete) {
+      if (steps === 0) {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      const direction = steps > 0 ? 1 : -1;
+      let remaining = Math.abs(steps);
+
+      const stepTimer = setInterval(() => {
+        const nextPos = player.pos + direction;
+
+        // Garante que nunca saia dos limites [0 .. TOTAL_TILES - 1]
+        if (nextPos < 0 || nextPos >= TOTAL_TILES) {
+          clearInterval(stepTimer);
+          renderPawns();
+          updateHUD();
+          if (onComplete) onComplete();
+          return;
+        }
+
+        player.pos = nextPos;
+        sfx.step();
+        renderPawns();
+        updateHUD();
+        remaining--;
+
+        if (remaining <= 0 || player.pos === TOTAL_TILES - 1) {
+          clearInterval(stepTimer);
+          if (onComplete) setTimeout(onComplete, 220);
+        }
+      }, 260);
+    }
+
+    function getUniqueQuestion(category) {
+      let pool = PHYSICS_QUESTIONS;
+      if (category === 'yellow') pool = EXPERIMENT_CARDS;
+      if (category === 'purple') pool = SPECIAL_QUESTIONS;
+
+      if (state.usedQuestions[category].length >= pool.length) {
+        state.usedQuestions[category] = [];
+      }
+
+      const availableIndices = pool
+        .map((_, idx) => idx)
+        .filter(idx => !state.usedQuestions[category].includes(idx));
+
+      const chosenIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+      state.usedQuestions[category].push(chosenIdx);
+      return pool[chosenIdx];
+    }
+
+    function evaluateTileEffect(player) {
+      // Verifica condição de vitória imediata ao alcançar a casa 30 (índice 29)
+      if (player.pos >= TOTAL_TILES - 1) {
+        triggerVictory(player);
+        return;
+      }
+
+      const tileType = TILE_TYPES[player.pos];
+
+      if (tileType === 'start') {
+        advanceToNextPlayer();
+        return;
+      }
+
+      if (tileType === 'blue' || tileType === 'yellow' || tileType === 'purple') {
+        openQuestionModal(player, tileType);
+      } else if (tileType === 'green') {
+        openEventModal(player, 'green');
+      } else if (tileType === 'red') {
+        openEventModal(player, 'red');
+      }
+    }
+
+    function openQuestionModal(player, tileType) {
+      const questionObj = getUniqueQuestion(tileType);
+      const backdrop = document.getElementById('card-modal-backdrop');
+      const banner = document.getElementById('card-banner');
+      const topicEl = document.getElementById('card-topic');
+      const bodyEl = document.getElementById('card-body-text');
+      const optionsEl = document.getElementById('card-options-container');
+      const feedbackEl = document.getElementById('card-feedback');
+      const continueBtn = document.getElementById('btn-card-continue');
+
+      banner.className = `card-header-banner banner-${tileType}`;
+      banner.textContent = `${TILE_META[tileType].title} — ${player.name}`;
+      topicEl.textContent = questionObj.topic;
+      bodyEl.textContent = questionObj.q;
+
+      feedbackEl.className = 'card-feedback-box';
+      feedbackEl.innerHTML = '';
+      continueBtn.style.display = 'none';
+      optionsEl.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      let answered = false;
+
+      questionObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'pixel-btn option-btn';
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span> <span>${optText}</span>`;
+
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+
+          const allBtns = optionsEl.querySelectorAll('.option-btn');
+          allBtns.forEach(b => (b.disabled = true));
+
+          const isCorrect = idx === questionObj.answer;
+          let bonusMove = 0;
+
+          if (isCorrect) {
+            btn.classList.add('correct-ans');
+            sfx.correct();
+
+            const pts = tileType === 'purple' ? 250 : (tileType === 'yellow' ? 150 : 100);
+            bonusMove = tileType === 'purple' ? 2 : 1;
+            player.score += pts;
+
+            feedbackEl.style.borderColor = '#51cf66';
+            feedbackEl.innerHTML = `
+              <strong style="color:#69db7c;">RESPOSTA CORRETA! (+${pts} PTS e +${bonusMove} casa${bonusMove > 1 ? 's' : ''})</strong><br/>
+              ${questionObj.explanation}
+            `;
+            addLog(`${player.name} acertou ${TILE_META[tileType].label}! (+${pts} pts)`, 'good');
+          } else {
+            btn.classList.add('wrong-ans');
+            allBtns[questionObj.answer].classList.add('correct-ans');
+            sfx.wrong();
+
+            bonusMove = tileType === 'purple' ? -2 : -1;
+            player.score = Math.max(0, player.score - 30);
+
+            feedbackEl.style.borderColor = '#ff6b6b';
+            feedbackEl.innerHTML = `
+              <strong style="color:#ff8787;">FALHA NO CÁLCULO! (Recua ${Math.abs(bonusMove)} casa${Math.abs(bonusMove) > 1 ? 's' : ''})</strong><br/>
+              ${questionObj.explanation}
+            `;
+            addLog(`${player.name} errou o desafio e recuou ${Math.abs(bonusMove)} casa(s).`, 'bad');
+          }
+
+          feedbackEl.classList.add('visible');
+          updateHUD();
+
+          continueBtn.style.display = 'inline-flex';
+          continueBtn.onclick = () => {
+            sfx.click();
+            backdrop.classList.remove('active');
+            movePlayerSteps(player, bonusMove, () => {
+              if (player.pos >= TOTAL_TILES - 1) {
+                triggerVictory(player);
+              } else {
+                advanceToNextPlayer();
+              }
+            });
+          };
+        });
+
+        optionsEl.appendChild(btn);
+      });
+
+      backdrop.classList.add('active');
+    }
+
+    function openEventModal(player, tileType) {
+      const backdrop = document.getElementById('card-modal-backdrop');
+      const banner = document.getElementById('card-banner');
+      const topicEl = document.getElementById('card-topic');
+      const bodyEl = document.getElementById('card-body-text');
+      const optionsEl = document.getElementById('card-options-container');
+      const feedbackEl = document.getElementById('card-feedback');
+      const continueBtn = document.getElementById('btn-card-continue');
+
+      optionsEl.innerHTML = '';
+      feedbackEl.className = 'card-feedback-box';
+
+      if (tileType === 'green') {
+        const ev = BOOST_EVENTS[Math.floor(Math.random() * BOOST_EVENTS.length)];
+        sfx.boost();
+
+        banner.className = 'card-header-banner banner-green';
+        banner.textContent = `CARTA DE IMPULSO — ${player.name}`;
+        topicEl.textContent = ev.title;
+        bodyEl.textContent = ev.desc;
+
+        player.score += ev.points;
+        addLog(`${player.name}: ${ev.title} (+${ev.steps} casas, +${ev.points} pts)`, 'good');
+        updateHUD();
+
+        continueBtn.style.display = 'inline-flex';
+        continueBtn.onclick = () => {
+          sfx.click();
+          backdrop.classList.remove('active');
+          movePlayerSteps(player, ev.steps, () => {
+            if (player.pos >= TOTAL_TILES - 1) {
+              triggerVictory(player);
+            } else {
+              advanceToNextPlayer();
+            }
+          });
+        };
+      } else {
+        const ev = HAZARD_EVENTS[Math.floor(Math.random() * HAZARD_EVENTS.length)];
+        sfx.hazard();
+
+        banner.className = 'card-header-banner banner-red';
+        banner.textContent = `ALERTA DE FALHA FÍSICA — ${player.name}`;
+        topicEl.textContent = ev.title;
+        bodyEl.textContent = ev.desc;
+
+        player.score = Math.max(0, player.score + ev.points);
+        if (ev.type === 'skip') {
+          player.skipNextTurn = true;
+          addLog(`${player.name}: ${ev.title} (Perde 1 rodada)`, 'bad');
+        } else {
+          addLog(`${player.name}: ${ev.title} (${ev.steps} casas)`, 'bad');
+        }
+        updateHUD();
+
+        continueBtn.style.display = 'inline-flex';
+        continueBtn.onclick = () => {
+          sfx.click();
+          backdrop.classList.remove('active');
+          if (ev.type === 'move') {
+            movePlayerSteps(player, ev.steps, () => {
+              advanceToNextPlayer();
+            });
+          } else {
+            advanceToNextPlayer();
+          }
+        };
+      }
+
+      backdrop.classList.add('active');
+    }
+
+    function advanceToNextPlayer() {
+      state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+      state.isBusy = false;
+      renderPawns();
+      updateHUD();
+      const nextPlayer = state.players[state.currentPlayerIdx];
+      addLog(`Vez de ${nextPlayer.name}.`);
+    }
+
+    function triggerVictory(winner) {
+      winner.score += 300; // Bônus de chegada à Estação Final
+      sfx.victory();
+      addLog(`${winner.name} alcançou a ESTAÇÃO FINAL e venceu o jogo!`, 'special');
+
+      document.getElementById('winner-avatar').innerHTML = createAstronautSVG(winner.color, 54);
+      document.getElementById('winner-name-display').textContent = winner.name;
+      document.getElementById('winner-score-display').textContent = `PONTUAÇÃO FINAL: ${winner.score} PTS`;
+
+      const sorted = [...state.players].sort((a, b) => {
+        if (b.pos !== a.pos) return b.pos - a.pos;
+        return b.score - a.score;
+      });
+
+      document.getElementById('final-ranking-list').innerHTML = sorted.map((p, i) => `
+        <div class="score-row ${p.id === winner.id ? 'active-turn' : ''}">
+          <div class="score-player-info">
+            <span style="font-family:var(--pixel-font); font-size:0.7rem; color:#ffd43b;">#${i + 1}</span>
+            ${createAstronautSVG(p.color, 26)}
+            <span class="score-player-name">${p.name}</span>
+          </div>
+          <div class="score-stats">
+            <span class="badge-pos">CASA ${p.pos + 1}</span>
+            <span class="badge-pts">${p.score} PTS</span>
+          </div>
+        </div>
+      `).join('');
+
+      state.isBusy = false;
+      showScreen('victory');
+    }
+
+    /* =========================================================================
+       MÓDULO 11: MODAIS DE INFORMAÇÃO (COMO JOGAR, SOBRE, CONFIGURAÇÕES)
+       ========================================================================= */
+    function openInfoModal(title, bannerClass, bodyHTML, customFooterHTML = null) {
+      const backdrop = document.getElementById('info-modal-backdrop');
+      const titleEl = document.getElementById('info-modal-title');
+      const bodyEl = document.getElementById('info-modal-body');
+      const footerEl = document.getElementById('info-modal-footer');
+
+      titleEl.className = `card-header-banner ${bannerClass}`;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHTML;
+
+      if (customFooterHTML) {
+        footerEl.innerHTML = customFooterHTML;
+      } else {
+        footerEl.innerHTML = `<button id="btn-close-info-modal" class="pixel-btn btn-gold">FECHAR</button>`;
+        document.getElementById('btn-close-info-modal').onclick = () => {
+          sfx.click();
+          backdrop.classList.remove('active');
+        };
+      }
+
+      backdrop.classList.add('active');
+    }
+
+    function showHowToPlay() {
+      openInfoModal(
+        'MANUAL DO EXPLORADOR — COMO JOGAR',
+        'banner-blue',
+        `
+          <p><strong>OBJETIVO:</strong> Seja o primeiro astronauta a partir da <strong>Base de Lançamento (Casa 1)</strong> e alcançar a <strong>Estação Final (Casa 30)</strong> acumulando a maior pontuação em Física!</p>
+          <div class="info-row">
+            <div class="tile-badge-box" style="background:var(--tile-blue)"></div>
+            <div><strong>CASA AZUL — DESAFIO DE FÍSICA:</strong> Responda a uma questão sobre Mecânica, Gravidade ou Energia. Acertar rende +100 pts e avança +1 casa!</div>
+          </div>
+          <div class="info-row">
+            <div class="tile-badge-box" style="background:var(--tile-yellow)"></div>
+            <div><strong>CASA AMARELA — EXPERIMENTO:</strong> Analise um fenômeno prático de laboratório orbital. Acertar rende +150 pts e avança +1 casa!</div>
+          </div>
+          <div class="info-row">
+            <div class="tile-badge-box" style="background:var(--tile-green)"></div>
+            <div><strong>CASA VERDE — IMPULSO:</strong> Propulsores ativados! Você avança casas extras e ganha pontos bônus.</div>
+          </div>
+          <div class="info-row">
+            <div class="tile-badge-box" style="background:var(--tile-red)"></div>
+            <div><strong>CASA VERMELHA — FALHA FÍSICA:</strong> Tempestade magnética ou campo de asteroides! Você recua casas ou perde uma rodada.</div>
+          </div>
+          <div class="info-row">
+            <div class="tile-badge-box" style="background:var(--tile-purple)"></div>
+            <div><strong>CASA ROXA — DESAFIO ESPECIAL:</strong> Pergunta avançada valendo +250 pts e avanço de +2 casas!</div>
+          </div>
+        `
+      );
+    }
+
+    function showAboutGame() {
+      openInfoModal(
+        'SOBRE O FÍSICA QUEST',
+        'banner-purple',
+        `
+          <p><strong>FÍSICA QUEST — A JORNADA PELO UNIVERSO</strong> é um jogo de tabuleiro digital educativo inspirado nos clássicos videogames espaciais 16-bit.</p>
+          <p>Desenvolvido para transformar o aprendizado de Física em uma corrida interplanetária competitiva e divertida para 2 a 4 jogadores no mesmo dispositivo.</p>
+          <p><strong>CONTEÚDOS ABORDADOS:</strong></p>
+          <ul style="padding-left:22px; display:flex; flex-direction:column; gap:4px;">
+            <li>Movimento Retilíneo Uniforme (MRU) e Variado (MRUV)</li>
+            <li>Velocidade Média e Aceleração</li>
+            <li>As Três Leis de Newton (Inércia, Dinâmica, Ação e Reação)</li>
+            <li>Gravitação Universal, Massa e Peso</li>
+            <li>Energia Cinética, Potencial e Conservação de Energia</li>
+          </ul>
+        `
+      );
+    }
+
+    function showSettingsModal() {
+      openInfoModal(
+        'CONFIGURAÇÕES DO SISTEMA',
+        'banner-yellow',
+        `
+          <div class="toggle-row">
+            <span>EFEITOS SONOROS 16-BIT</span>
+            <button id="toggle-sound-btn" class="pixel-btn btn-sm ${sfx.enabled ? 'btn-green' : 'btn-red'}">
+              ${sfx.enabled ? 'ATIVADO' : 'DESATIVADO'}
+            </button>
+          </div>
+          <div class="toggle-row">
+            <span>FILTRO DE TELA RETRÔ (SCANLINES)</span>
+            <button id="toggle-crt-btn" class="pixel-btn btn-sm ${state.crtEnabled ? 'btn-green' : 'btn-red'}">
+              ${state.crtEnabled ? 'ATIVADO' : 'DESATIVADO'}
+            </button>
+          </div>
+        `
+      );
+
+      document.getElementById('toggle-sound-btn').onclick = (e) => {
+        sfx.enabled = !sfx.enabled;
+        if (sfx.enabled) sfx.click();
+        e.target.textContent = sfx.enabled ? 'ATIVADO' : 'DESATIVADO';
+        e.target.className = `pixel-btn btn-sm ${sfx.enabled ? 'btn-green' : 'btn-red'}`;
+      };
+
+      document.getElementById('toggle-crt-btn').onclick = (e) => {
+        sfx.click();
+        state.crtEnabled = !state.crtEnabled;
+        document.getElementById('crt-overlay').classList.toggle('disabled', !state.crtEnabled);
+        e.target.textContent = state.crtEnabled ? 'ATIVADO' : 'DESATIVADO';
+        e.target.className = `pixel-btn btn-sm ${state.crtEnabled ? 'btn-green' : 'btn-red'}`;
+      };
+    }
+
+    function confirmInGameAction(title, message, onConfirm) {
+      openInfoModal(
+        title,
+        'banner-red',
+        `<p>${message}</p>`,
+        `
+          <button id="btn-confirm-cancel" class="pixel-btn">CANCELAR</button>
+          <button id="btn-confirm-ok" class="pixel-btn btn-red">CONFIRMAR</button>
+        `
+      );
+
+      document.getElementById('btn-confirm-cancel').onclick = () => {
+        sfx.click();
+        document.getElementById('info-modal-backdrop').classList.remove('active');
+      };
+
+      document.getElementById('btn-confirm-ok').onclick = () => {
+        sfx.click();
+        document.getElementById('info-modal-backdrop').classList.remove('active');
+        onConfirm();
+      };
+    }
+
+    /* =========================================================================
+       MÓDULO 12: INICIALIZAÇÃO E EVENTOS DE NAVEGAÇÃO
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Inicia fundo estrelado animado
+      const spaceBg = new SpaceBackground(document.getElementById('space-bg-canvas'));
+      requestAnimationFrame(t => spaceBg.render(t));
+
+      // Botões do Menu Principal
+      document.getElementById('btn-menu-play').addEventListener('click', () => {
+        sfx.click();
+        renderSetupPlayers();
+        showScreen('setup');
+      });
+
+      document.getElementById('btn-menu-howto').addEventListener('click', () => {
+        sfx.click();
+        showHowToPlay();
+      });
+
+      document.getElementById('btn-menu-about').addEventListener('click', () => {
+        sfx.click();
+        showAboutGame();
+      });
+
+      document.getElementById('btn-menu-settings').addEventListener('click', () => {
+        sfx.click();
+        showSettingsModal();
+      });
+
+      // Seleção de quantidade de jogadores (2, 3 ou 4)
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.click();
+          document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.playerCount = Number(btn.dataset.count);
+          renderSetupPlayers();
+        });
+      });
+
+      document.getElementById('btn-setup-back').addEventListener('click', () => {
+        sfx.click();
+        showScreen('menu');
+      });
+
+      document.getElementById('btn-start-match').addEventListener('click', () => {
+        sfx.boost();
+        startNewMatch();
+      });
+
+      // Controles durante a partida
+      document.getElementById('btn-roll-dice').addEventListener('click', () => {
+        rollDiceTurn();
+      });
+
+      document.getElementById('btn-ingame-menu').addEventListener('click', () => {
+        sfx.click();
+        confirmInGameAction(
+          'ABANDONAR MISSÃO?',
+          'Deseja encerrar a partida atual e retornar ao Menu Principal?',
+          () => showScreen('menu')
+        );
+      });
+
+      document.getElementById('btn-ingame-restart').addEventListener('click', () => {
+        sfx.click();
+        confirmInGameAction(
+          'REINICIAR PARTIDA?',
+          'Todos os astronautas voltarão para a Base de Lançamento com 0 pontos. Continuar?',
+          () => startNewMatch()
+        );
+      });
+
+      // Botões da Tela de Vitória
+      document.getElementById('btn-victory-replay').addEventListener('click', () => {
+        sfx.boost();
+        startNewMatch();
+      });
+
+      document.getElementById('btn-victory-menu').addEventListener('click', () => {
+        sfx.click();
+        showScreen('menu');
+      });
+    });
+  </script>
+</body>
+</html>
